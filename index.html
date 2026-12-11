@@ -160,6 +160,17 @@
       100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
     }
 
+    /* 일차 전환 시 크게 뜨는 일차 인트로 애니메이션 */
+    @keyframes dayBannerIn {
+      0% { opacity: 0; transform: scale(0.82) translateY(14px); }
+      20% { opacity: 1; transform: scale(1.03) translateY(0); }
+      80% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(0.96) translateY(-10px); }
+    }
+    .day-intro-anim {
+      animation: dayBannerIn 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     /* 화면 녹화용 클린 모드: 상단/하단 바를 숨겨 세로 쇼츠 화면만 깔끔하게 표시 */
     body.recording-studio {
       background: #000000;
@@ -251,6 +262,21 @@
 
       <div id="jejuLeafletMap"></div>
 
+      <!-- 일차 전환 시 크게 뜨는 일차 인트로 카드 -->
+      <div id="dayIntroOverlay" class="hidden absolute inset-0 z-[750] pointer-events-none flex items-center justify-center bg-slate-950/55 backdrop-blur-[2px] px-6">
+        <div id="dayIntroCard" class="w-full max-w-[300px] rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 border-2 border-emerald-400 p-6 text-center shadow-2xl">
+          <div id="dayIntroSub" class="text-xs font-extrabold tracking-widest uppercase text-emerald-300 mb-1.5">
+            2026.12.19(토) · DAY 2
+          </div>
+          <div id="dayIntroTitle" class="text-4xl font-extrabold text-white tracking-tight mb-2">
+            2일차
+          </div>
+          <div id="dayIntroDesc" class="text-sm font-bold text-amber-200 bg-slate-950/75 border border-amber-400/30 rounded-2xl py-2 px-3">
+            공항 픽업 합류 · 협재 숙소 · 저녁
+          </div>
+        </div>
+      </div>
+
       <div class="absolute top-2.5 left-3 right-3 z-[500] pointer-events-none flex flex-col gap-1.5">
         <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-950/85 backdrop-blur-md border border-emerald-400/30 shadow-lg">
           <div class="flex items-center gap-2 min-w-0">
@@ -324,40 +350,40 @@
 
     // 동료 공유용: 2일차 20시 공항 픽업 합류 ~ 4일차 귀가
     const FRIENDS_ITINERARY = [
-      { day: 2, date: '12/19(토)', time: '20:00 합류', title: '제주공항 픽업 합류', latlng: LATLNG.airport, task: '동료 3명 공항 픽업 후 일정 합류', meta: '합류 지점', cost: '0원', option: 'ALL' },
+      { day: 2, date: '12/19(토)', daySummary: '공항 픽업 합류 · 협재 숙소 · 저녁', time: '20:00 합류', title: '제주공항 픽업 합류', latlng: LATLNG.airport, task: '동료 3명 공항 픽업 후 일정 합류', meta: '합류 지점', cost: '0원', option: 'ALL' },
 
       // 선택지 A
-      { day: 2, date: '12/19(토)', time: '20:00~21:00', title: '협재 숙소 이동 (협재4길 1-1)', latlng: LATLNG.hyeopjaeStay, task: '협재 숙소로 이동', meta: '이동 60분', cost: '0원', option: 'A' },
-      { day: 2, date: '12/19(토)', time: '21:00~21:30', title: '협재 숙소 재정비', latlng: LATLNG.hyeopjaeStay, task: '체크인 후 짐 정리 및 재정비', meta: '체류 30분', cost: '0원', option: 'A' },
-      { day: 2, date: '12/19(토)', time: '21:30~23:00', title: '협재술집1번가 협제라면상회', latlng: LATLNG.hyeopjaePub, task: '협재리 1728에서 저녁 식사 & 술', meta: '체류 90분', cost: '40,000원', option: 'A' },
+      { day: 2, date: '12/19(토)', daySummary: '공항 픽업 합류 · 협재 숙소 · 저녁', time: '20:00~21:00', title: '협재 숙소 이동 (협재4길 1-1)', latlng: LATLNG.hyeopjaeStay, task: '협재 숙소로 이동', meta: '이동 60분', cost: '0원', option: 'A' },
+      { day: 2, date: '12/19(토)', daySummary: '공항 픽업 합류 · 협재 숙소 · 저녁', time: '21:00~21:30', title: '협재 숙소 재정비', latlng: LATLNG.hyeopjaeStay, task: '체크인 후 짐 정리 및 재정비', meta: '체류 30분', cost: '0원', option: 'A' },
+      { day: 2, date: '12/19(토)', daySummary: '공항 픽업 합류 · 협재 숙소 · 저녁', time: '21:30~23:00', title: '협재술집1번가 협제라면상회', latlng: LATLNG.hyeopjaePub, task: '협재리 1728에서 저녁 식사 & 술', meta: '체류 90분', cost: '40,000원', option: 'A' },
 
       // 선택지 B
-      { day: 2, date: '12/19(토)', time: '20:30~22:00', title: '늘봄흑돼지 (한라대학로 12)', latlng: LATLNG.neulbom, task: '늘봄흑돼지 저녁 식사', meta: '체류 90분', cost: '45,000원', option: 'B' },
-      { day: 2, date: '12/19(토)', time: '22:00~23:00', title: '협재 숙소 이동 (협재4길 1-1)', latlng: LATLNG.hyeopjaeStay, task: '식사 후 협재 숙소 이동', meta: '이동 60분', cost: '0원', option: 'B' },
-      { day: 2, date: '12/19(토)', time: '23:00~24:00', title: '협재술집1번가 협제라면상회', latlng: LATLNG.hyeopjaePub, task: '협재리 1728에서 식사 & 술', meta: '체류 60분', cost: '30,000원', option: 'B' },
+      { day: 2, date: '12/19(토)', daySummary: '공항 픽업 합류 · 협재 숙소 · 저녁', time: '20:30~22:00', title: '늘봄흑돼지 (한라대학로 12)', latlng: LATLNG.neulbom, task: '늘봄흑돼지 저녁 식사', meta: '체류 90분', cost: '45,000원', option: 'B' },
+      { day: 2, date: '12/19(토)', daySummary: '공항 픽업 합류 · 협재 숙소 · 저녁', time: '22:00~23:00', title: '협재 숙소 이동 (협재4길 1-1)', latlng: LATLNG.hyeopjaeStay, task: '식사 후 협재 숙소 이동', meta: '이동 60분', cost: '0원', option: 'B' },
+      { day: 2, date: '12/19(토)', daySummary: '공항 픽업 합류 · 협재 숙소 · 저녁', time: '23:00~24:00', title: '협재술집1번가 협제라면상회', latlng: LATLNG.hyeopjaePub, task: '협재리 1728에서 식사 & 술', meta: '체류 60분', cost: '30,000원', option: 'B' },
 
       // 3일차
-      { day: 3, date: '12/20(일)', time: '00:00~09:00', title: '협재 숙소 취침 및 기상', latlng: LATLNG.hyeopjaeStay, task: '숙소 휴식 및 기상', meta: '숙박/기상', cost: '0원', option: 'ALL' },
-      { day: 3, date: '12/20(일)', time: '09:00~09:30', title: '애월 이동', latlng: LATLNG.aewolRamen, task: '협재에서 애월 해안으로 이동', meta: '이동 30분', cost: '0원', option: 'ALL' },
-      { day: 3, date: '12/20(일)', time: '09:30~10:00', title: '제주와함께라면', latlng: LATLNG.aewolRamen, task: '해물라면 아침 식사', meta: '체류 30분', cost: '11,000원', option: 'ALL' },
-      { day: 3, date: '12/20(일)', time: '10:00~11:30', title: '랜디스 도넛 & 한담해안산책로', latlng: LATLNG.randys, task: '한담해안산책로 산책 및 도넛', meta: '체류 90분', cost: '10,000원', option: 'ALL' },
-      { day: 3, date: '12/20(일)', time: '11:30~12:00', title: '새별오름 이동', latlng: LATLNG.saebyeol, task: '새별오름으로 이동', meta: '이동 30분', cost: '0원', option: 'ALL' },
-      { day: 3, date: '12/20(일)', time: '12:00~13:30', title: '새별오름 등반', latlng: LATLNG.saebyeol, task: '새별오름 등반 및 주변 구경', meta: '체류 90분', cost: '0원', option: 'ALL' },
-      { day: 3, date: '12/20(일)', time: '13:30~15:00', title: '번네식당', latlng: LATLNG.beonne, task: '갈치조림 식사 (중자 2인분 기준)', meta: '이동 30분 포함', cost: '12,000원', option: 'ALL' },
-      { day: 3, date: '12/20(일)', time: '15:00~16:30', title: '소색채본', latlng: LATLNG.sosaek, task: '카페 휴식 및 산방산 구경', meta: '이동 15분 포함', cost: '10,000원', option: 'ALL' },
-      { day: 3, date: '12/20(일)', time: '16:30~18:20', title: '서귀포올레시장', latlng: LATLNG.olleMarket, task: '시장 구경 및 회·야식 장보기', meta: '이동 40분 포함', cost: '40,000원', option: 'ALL' },
-      { day: 3, date: '12/20(일)', time: '18:20~23:00', title: '서귀포 숙소 (태평로431번길 3)', latlng: LATLNG.seogwipoStay, task: '숙소 이동 및 시내 구경·휴식', meta: '이동 3분 포함', cost: '0원', option: 'ALL' },
+      { day: 3, date: '12/20(일)', daySummary: '애월 · 새별오름 · 갈치조림 · 산방산 · 올레시장', time: '00:00~09:00', title: '협재 숙소 취침 및 기상', latlng: LATLNG.hyeopjaeStay, task: '숙소 휴식 및 기상', meta: '숙박/기상', cost: '0원', option: 'ALL' },
+      { day: 3, date: '12/20(일)', daySummary: '애월 · 새별오름 · 갈치조림 · 산방산 · 올레시장', time: '09:00~09:30', title: '애월 이동', latlng: LATLNG.aewolRamen, task: '협재에서 애월 해안으로 이동', meta: '이동 30분', cost: '0원', option: 'ALL' },
+      { day: 3, date: '12/20(일)', daySummary: '애월 · 새별오름 · 갈치조림 · 산방산 · 올레시장', time: '09:30~10:00', title: '제주와함께라면', latlng: LATLNG.aewolRamen, task: '해물라면 아침 식사', meta: '체류 30분', cost: '11,000원', option: 'ALL' },
+      { day: 3, date: '12/20(일)', daySummary: '애월 · 새별오름 · 갈치조림 · 산방산 · 올레시장', time: '10:00~11:30', title: '랜디스 도넛 & 한담해안산책로', latlng: LATLNG.randys, task: '한담해안산책로 산책 및 도넛', meta: '체류 90분', cost: '10,000원', option: 'ALL' },
+      { day: 3, date: '12/20(일)', daySummary: '애월 · 새별오름 · 갈치조림 · 산방산 · 올레시장', time: '11:30~12:00', title: '새별오름 이동', latlng: LATLNG.saebyeol, task: '새별오름으로 이동', meta: '이동 30분', cost: '0원', option: 'ALL' },
+      { day: 3, date: '12/20(일)', daySummary: '애월 · 새별오름 · 갈치조림 · 산방산 · 올레시장', time: '12:00~13:30', title: '새별오름 등반', latlng: LATLNG.saebyeol, task: '새별오름 등반 및 주변 구경', meta: '체류 90분', cost: '0원', option: 'ALL' },
+      { day: 3, date: '12/20(일)', daySummary: '애월 · 새별오름 · 갈치조림 · 산방산 · 올레시장', time: '13:30~15:00', title: '번네식당', latlng: LATLNG.beonne, task: '갈치조림 식사 (중자 2인분 기준)', meta: '이동 30분 포함', cost: '12,000원', option: 'ALL' },
+      { day: 3, date: '12/20(일)', daySummary: '애월 · 새별오름 · 갈치조림 · 산방산 · 올레시장', time: '15:00~16:30', title: '소색채본', latlng: LATLNG.sosaek, task: '카페 휴식 및 산방산 구경', meta: '이동 15분 포함', cost: '10,000원', option: 'ALL' },
+      { day: 3, date: '12/20(일)', daySummary: '애월 · 새별오름 · 갈치조림 · 산방산 · 올레시장', time: '16:30~18:20', title: '서귀포올레시장', latlng: LATLNG.olleMarket, task: '시장 구경 및 회·야식 장보기', meta: '이동 40분 포함', cost: '40,000원', option: 'ALL' },
+      { day: 3, date: '12/20(일)', daySummary: '애월 · 새별오름 · 갈치조림 · 산방산 · 올레시장', time: '18:20~23:00', title: '서귀포 숙소 (태평로431번길 3)', latlng: LATLNG.seogwipoStay, task: '숙소 이동 및 시내 구경·휴식', meta: '이동 3분 포함', cost: '0원', option: 'ALL' },
 
       // 4일차
-      { day: 4, date: '12/21(월)', time: '10:00~11:00', title: '산지해장국', latlng: LATLNG.sanji, task: '아침 해장국 식사', meta: '체류 60분', cost: '11,000원', option: 'ALL' },
-      { day: 4, date: '12/21(월)', time: '11:00~13:00', title: '동백포레스트', latlng: LATLNG.camellia, task: '동백꽃 군락지 구경 및 사진', meta: '이동 30분 포함', cost: '7,000원', option: 'ALL' },
-      { day: 4, date: '12/21(월)', time: '13:00~14:30', title: '친봉산장', latlng: LATLNG.chinbong, task: '산장 카페 휴식 및 음료', meta: '이동 10분 포함', cost: '10,000원', option: 'ALL' },
-      { day: 4, date: '12/21(월)', time: '14:30~16:30', title: '사려니숲길', latlng: LATLNG.saryeoni, task: '삼나무 숲길 산책', meta: '이동 30분 포함', cost: '0원', option: 'ALL' },
-      { day: 4, date: '12/21(월)', time: '16:30~18:00', title: '등마식당', latlng: LATLNG.deungma, task: '저녁 식사', meta: '이동 30분 포함', cost: '10,000원', option: 'ALL' },
-      { day: 4, date: '12/21(월)', time: '18:00~19:30', title: '동문시장', latlng: LATLNG.dongmun, task: '동문시장 구경 및 쇼핑', meta: '이동 10분 포함', cost: '15,000원', option: 'ALL' },
-      { day: 4, date: '12/21(월)', time: '19:30~20:00', title: '제주시내 버퍼', latlng: LATLNG.jejucity, task: '제주시내 여유 시간', meta: '체류 30분', cost: '0원', option: 'ALL' },
-      { day: 4, date: '12/21(월)', time: '20:00~21:00', title: '뉴대한렌트카 반납 & 공항 이동', latlng: LATLNG.rentcar, task: '렌터카 반납 후 공항 이동', meta: '이동/반납 60분', cost: '주유 별도', option: 'ALL' },
-      { day: 4, date: '12/21(월)', time: '21:00~23:00', title: '제주공항 귀가', latlng: LATLNG.airport, task: '항공 탑승 및 귀가 완료', meta: '귀가 일정', cost: '완료', option: 'ALL' }
+      { day: 4, date: '12/21(월)', daySummary: '산지해장국 · 동백포레스트 · 친봉산장 · 사려니숲길 · 귀가', time: '10:00~11:00', title: '산지해장국', latlng: LATLNG.sanji, task: '아침 해장국 식사', meta: '체류 60분', cost: '11,000원', option: 'ALL' },
+      { day: 4, date: '12/21(월)', daySummary: '산지해장국 · 동백포레스트 · 친봉산장 · 사려니숲길 · 귀가', time: '11:00~13:00', title: '동백포레스트', latlng: LATLNG.camellia, task: '동백꽃 군락지 구경 및 사진', meta: '이동 30분 포함', cost: '7,000원', option: 'ALL' },
+      { day: 4, date: '12/21(월)', daySummary: '산지해장국 · 동백포레스트 · 친봉산장 · 사려니숲길 · 귀가', time: '13:00~14:30', title: '친봉산장', latlng: LATLNG.chinbong, task: '산장 카페 휴식 및 음료', meta: '이동 10분 포함', cost: '10,000원', option: 'ALL' },
+      { day: 4, date: '12/21(월)', daySummary: '산지해장국 · 동백포레스트 · 친봉산장 · 사려니숲길 · 귀가', time: '14:30~16:30', title: '사려니숲길', latlng: LATLNG.saryeoni, task: '삼나무 숲길 산책', meta: '이동 30분 포함', cost: '0원', option: 'ALL' },
+      { day: 4, date: '12/21(월)', daySummary: '산지해장국 · 동백포레스트 · 친봉산장 · 사려니숲길 · 귀가', time: '16:30~18:00', title: '등마식당', latlng: LATLNG.deungma, task: '저녁 식사', meta: '이동 30분 포함', cost: '10,000원', option: 'ALL' },
+      { day: 4, date: '12/21(월)', daySummary: '산지해장국 · 동백포레스트 · 친봉산장 · 사려니숲길 · 귀가', time: '18:00~19:30', title: '동문시장', latlng: LATLNG.dongmun, task: '동문시장 구경 및 쇼핑', meta: '이동 10분 포함', cost: '15,000원', option: 'ALL' },
+      { day: 4, date: '12/21(월)', daySummary: '산지해장국 · 동백포레스트 · 친봉산장 · 사려니숲길 · 귀가', time: '19:30~20:00', title: '제주시내 버퍼', latlng: LATLNG.jejucity, task: '제주시내 여유 시간', meta: '체류 30분', cost: '0원', option: 'ALL' },
+      { day: 4, date: '12/21(월)', daySummary: '산지해장국 · 동백포레스트 · 친봉산장 · 사려니숲길 · 귀가', time: '20:00~21:00', title: '뉴대한렌트카 반납 & 공항 이동', latlng: LATLNG.rentcar, task: '렌터카 반납 후 공항 이동', meta: '이동/반납 60분', cost: '주유 별도', option: 'ALL' },
+      { day: 4, date: '12/21(월)', daySummary: '산지해장국 · 동백포레스트 · 친봉산장 · 사려니숲길 · 귀가', time: '21:00~23:00', title: '제주공항 귀가', latlng: LATLNG.airport, task: '항공 탑승 및 귀가 완료', meta: '귀가 일정', cost: '완료', option: 'ALL' }
     ];
 
     const map = L.map('jejuLeafletMap', {
@@ -426,12 +452,13 @@
       day: 'all',
       idx: 0,
       isPlaying: true,
-      phase: 'dwell',
+      phase: 'dayIntro',
       elapsed: 0,
       speed: 1.0,
       lastTs: null
     };
 
+    const DAY_INTRO_MS = 1450;
     const DRIVE_MS = 1400;
     const DWELL_MS = 2600;
 
@@ -505,17 +532,62 @@
     function jumpTo(targetIdx) {
       const stops = getStops();
       if (!stops.length) return;
+      const prevDay = stops[state.idx] ? stops[state.idx].day : null;
       state.idx = Math.max(0, Math.min(targetIdx, stops.length - 1));
-      state.phase = 'dwell';
-      state.elapsed = 0;
-      renderSegments(stops);
       const curr = stops[state.idx];
-      carMarker.setLatLng(curr.latlng);
+
+      if (curr.day !== prevDay || targetIdx === 0) {
+        state.phase = 'dayIntro';
+        state.elapsed = 0;
+        triggerDayIntro(curr);
+      } else {
+        hideDayIntro();
+        state.phase = 'dwell';
+        state.elapsed = 0;
+      }
+
+      renderSegments(stops);
       traveledLine.setLatLngs(stops.slice(0, state.idx + 1).map(s => s.latlng));
       activeLegLine.setLatLngs([]);
       document.getElementById('dwellBar').style.width = '0%';
       syncCarBubble(stops, true);
       map.panTo(curr.latlng, { animate: true, duration: 0.35 });
+    }
+
+    let dayIntroTimer = null;
+
+    function hideDayIntro() {
+      if (dayIntroTimer) {
+        clearTimeout(dayIntroTimer);
+        dayIntroTimer = null;
+      }
+      const overlay = document.getElementById('dayIntroOverlay');
+      const card = document.getElementById('dayIntroCard');
+      if (overlay) overlay.classList.add('hidden');
+      if (card) card.classList.remove('day-intro-anim');
+    }
+
+    function triggerDayIntro(stop) {
+      if (!stop) return;
+      hideDayIntro();
+      const overlay = document.getElementById('dayIntroOverlay');
+      const card = document.getElementById('dayIntroCard');
+      const subEl = document.getElementById('dayIntroSub');
+      const titleEl = document.getElementById('dayIntroTitle');
+      const descEl = document.getElementById('dayIntroDesc');
+
+      if (subEl) subEl.textContent = `2026.${stop.date} · DAY ${stop.day}`;
+      if (titleEl) titleEl.textContent = `${stop.day}일차`;
+      if (descEl) descEl.textContent = stop.daySummary || stop.task;
+
+      if (overlay && card) {
+        overlay.classList.remove('hidden');
+        void card.offsetWidth;
+        card.classList.add('day-intro-anim');
+        dayIntroTimer = setTimeout(() => {
+          hideDayIntro();
+        }, DAY_INTRO_MS);
+      }
     }
 
     function tick(ts) {
@@ -529,7 +601,16 @@
         const curr = stops[state.idx];
         const prev = state.idx > 0 ? stops[state.idx - 1] : curr;
 
-        if (state.phase === 'driving') {
+        if (state.phase === 'dayIntro') {
+          const introDur = DAY_INTRO_MS / state.speed;
+          document.getElementById('statusText').textContent = `${curr.day}일차(${curr.date}) 일정 시작!`;
+          if (state.elapsed >= introDur) {
+            hideDayIntro();
+            state.phase = 'dwell';
+            state.elapsed = 0;
+            syncCarBubble(stops, true);
+          }
+        } else if (state.phase === 'driving') {
           const dur = DRIVE_MS / state.speed;
           const rawT = Math.min(1, state.elapsed / dur);
           const easeT = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
@@ -563,17 +644,30 @@
           if (dwellT >= 1) {
             if (state.idx < stops.length - 1) {
               if (segEl) segEl.style.width = '100%';
+              const oldDay = curr.day;
               state.idx += 1;
               const nextStop = stops[state.idx];
-              const sameSpot = (curr.latlng[0] === nextStop.latlng[0] && curr.latlng[1] === nextStop.latlng[1]);
-              if (sameSpot) {
-                state.phase = 'dwell';
+
+              if (nextStop.day !== oldDay) {
+                state.phase = 'dayIntro';
                 state.elapsed = 0;
+                carMarker.setLatLng(nextStop.latlng);
+                activeLegLine.setLatLngs([]);
+                traveledLine.setLatLngs(stops.slice(0, state.idx + 1).map(s => s.latlng));
                 syncCarBubble(stops, true);
+                map.panTo(nextStop.latlng, { animate: true, duration: 0.35 });
+                triggerDayIntro(nextStop);
               } else {
-                state.phase = 'driving';
-                state.elapsed = 0;
-                syncCarBubble(stops, false);
+                const sameSpot = (curr.latlng[0] === nextStop.latlng[0] && curr.latlng[1] === nextStop.latlng[1]);
+                if (sameSpot) {
+                  state.phase = 'dwell';
+                  state.elapsed = 0;
+                  syncCarBubble(stops, true);
+                } else {
+                  state.phase = 'driving';
+                  state.elapsed = 0;
+                  syncCarBubble(stops, false);
+                }
               }
             } else {
               state.isPlaying = false;
